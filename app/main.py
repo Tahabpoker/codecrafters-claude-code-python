@@ -80,13 +80,14 @@ def main():
         ]
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    # print("Logs from your program will appear here!", file=sys.stderr)
 
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages, # type: ignore
             tools=tools,    # type: ignore
+            tool_choice="required"
         )
 
         if not chat.choices or len(chat.choices) == 0:
