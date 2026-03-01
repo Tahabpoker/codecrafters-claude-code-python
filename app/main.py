@@ -52,11 +52,29 @@ def main():
         
         message = chat.choices[0].message
 
-        messages.append({ # type: ignore
+        # messages.append({ # type: ignore
+        #     "role": "assistant",
+        #     "content": message.content,
+        #     "tool_calls": message.tool_calls,
+        # })
+
+        assistant_message = {
             "role": "assistant",
             "content": message.content,
-            "tool_call": message.tool_calls,
-        })
+        }
+
+        if message.tool_calls:
+            assistant_message["tool_calls"] = [
+                {
+                    "id": tc.id,
+                    "type": "function",
+                    "function": {
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments,
+                    },
+                } for tc in message.tool_calls
+            ]
+        messages.append(assistant_message)
 
         if not message.tool_calls:
             if message.content:
