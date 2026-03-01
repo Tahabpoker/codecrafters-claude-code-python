@@ -17,11 +17,8 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[
+    messages=[{"role": "user", "content": args.p}],
+    tools =[
             {
                 "type": "function",
                 "function": {
@@ -38,27 +35,49 @@ def main():
                         "required": ["file_path"],
                     }
                 }
-            }, # type: ignore
-
-        ],   
-    )
-
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+            }, 
+        ]
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages, # type: ignore
+            tools=tools,    # type: ignore
+        )
 
-    # TODO: Uncomment the following line to pass the first stage
-    if chat.choices[0].message.tool_calls:
-        for tc in chat.choices[0].message.tool_calls:
-            args = json.loads(tc.function.arguments) # type: ignore
-            if tc.function.name == "READ": # type: ignore
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        
+        message = chat.choices[0].message
+
+        message.append({ # type: ignore
+            "role": "Assistant",
+            "content": message.content,
+            "tool_call": message.tool_calls,
+        })
+
+        if not message.tool_calls:
+            if message.content:
+                print(message.content)
+            break
+
+        for tc in message.tool_calls:
+            funtion_name = tc.function.name.lower()
+            arguments = json.loads(tc.function.arguments)
+
+            if function_name == "READ":
                 with open(args["file_path"]) as f:
-                    print(f.read())
-    else:
-        print(chat.choices[0].message.content)
+                    tool_result = f.read()
 
+            message.append({
+                "role": "tool",
+                "tool_call_id": tc.id,
+                "content": tool_result,
+            })
+        
 
 if __name__ == "__main__":
     main()
+
