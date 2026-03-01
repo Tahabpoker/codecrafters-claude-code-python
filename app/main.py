@@ -18,7 +18,19 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    messages=[{"role": "user", "content": args.p}]
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are an autonomous coding agent. "
+                "You have access to tools including bash, read, and write. "
+                "Use the bash tool whenever shell commands are required. "
+                "The environment is a local project directory. "
+                "Do not ask for clarification if the task can be solved using tools."
+            ),
+        },
+        {"role": "user", "content": args.p},
+    ]
     tools =[
         # read
             {
@@ -145,7 +157,7 @@ def main():
                 stdout = result.stdout.strip()
                 stderr = result.stderr.strip()
 
-                if result.returncode == "0":
+                if result.returncode == 0:
                     tool_result = stdout if stdout else " "
                 else:
                     tool_result = f"Error: \n{stderr}"
