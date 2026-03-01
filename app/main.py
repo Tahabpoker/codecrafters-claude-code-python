@@ -108,7 +108,7 @@ def main():
                     tool_result = f.read()
 
             elif function_name == "write":
-                with open(arguments["file_apth"], "w") as f:
+                with open(arguments["file_path"], "w") as f:
                     f.write(arguments["content"])
                 tool_result = "File written successfully" 
                 
