@@ -52,7 +52,7 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     if chat.choices[0].message.tool_calls:
         for tc in chat.choices[0].message.tool_calls:
-            args = json.load(tc.function.arguments) # type: ignore
+            args = json.loads(tc.function.arguments) # type: ignore
             if tc.function.name == "READ": # type: ignore
                 with open(args["file_path"]) as f:
                     print(f.read)
