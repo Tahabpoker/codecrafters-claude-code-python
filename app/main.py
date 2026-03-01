@@ -68,7 +68,7 @@ def main():
             arguments = json.loads(tc.function.arguments)
 
             if function_name == "read":
-                with open(args["file_path"]) as f:
+                with open(arguments["file_path"]) as f:
                     tool_result = f.read()
 
             messages.append({
