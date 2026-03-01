@@ -87,7 +87,7 @@ def main():
             model="anthropic/claude-haiku-4.5",
             messages=messages, # type: ignore
             tools=tools,    # type: ignore
-            tool_choice="required"
+            tool_choice="auto"
         )
 
         if not chat.choices or len(chat.choices) == 0:
