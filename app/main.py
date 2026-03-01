@@ -36,10 +36,32 @@ def main():
                     }
                 }
             }, 
+            {
+                "type": "function",
+                "function": {
+                    "name": "write",
+                    "description": "write content to file",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to write to",
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "The content to write to the file",
+                            },
+                        },
+                    }
+                }
+            },
         ]
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
+
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
@@ -51,12 +73,6 @@ def main():
             raise RuntimeError("no choices in response")
         
         message = chat.choices[0].message
-
-        # messages.append({ # type: ignore
-        #     "role": "assistant",
-        #     "content": message.content,
-        #     "tool_calls": message.tool_calls,
-        # })
 
         assistant_message = {
             "role": "assistant",
@@ -76,11 +92,13 @@ def main():
             ]
         messages.append(assistant_message)
 
+        # if no tools
         if not message.tool_calls:
             if message.content:
                 print(message.content)
             break
-
+        
+        # execute tools
         for tc in message.tool_calls:
             function_name = tc.function.name.lower()
             arguments = json.loads(tc.function.arguments)
@@ -89,6 +107,14 @@ def main():
                 with open(arguments["file_path"]) as f:
                     tool_result = f.read()
 
+            elif function_name == "write":
+                with open(arguments["file_apth"], "w") as f:
+                    f.write(arguments["content"])
+                tool_result = "File written successfully" 
+                
+            else:
+                raise ValueError(f"Unknown tool: {function_name}")
+            
             messages.append({
                 "role": "tool",
                 "tool_call_id": tc.id,
