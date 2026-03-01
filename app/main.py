@@ -1,7 +1,7 @@
 import argparse
 import os
 import sys
-
+import json
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -25,7 +25,7 @@ def main():
             {
                 "type": "function",
                 "function": {
-                    "name": "Read",
+                    "name": "READ",
                     "description": "Read and return contents of a file. ",
                     "parameters": {
                         "type": "object",
@@ -50,7 +50,14 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    if chat.choices[0].message.tool_calls:
+        for tc in chat.choices[0].message.tool_calls:
+            args = json.load(tc.function.arguments) # type: ignore
+            if tc.function.name == "READ": # type: ignore
+                with open(args["file_path"]) as f:
+                    print(f.read)
+    else:
+        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
