@@ -17,12 +17,12 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    messages=[{"role": "user", "content": args.p}],
+    messages=[{"role": "user", "content": args.p}]
     tools =[
             {
                 "type": "function",
                 "function": {
-                    "name": "READ",
+                    "name": "read",
                     "description": "Read and return contents of a file. ",
                     "parameters": {
                         "type": "object",
@@ -52,8 +52,8 @@ def main():
         
         message = chat.choices[0].message
 
-        message.append({ # type: ignore
-            "role": "Assistant",
+        messages.append({ # type: ignore
+            "role": "assistant",
             "content": message.content,
             "tool_call": message.tool_calls,
         })
@@ -67,11 +67,11 @@ def main():
             funtion_name = tc.function.name.lower()
             arguments = json.loads(tc.function.arguments)
 
-            if function_name == "READ":
+            if function_name == "read":
                 with open(args["file_path"]) as f:
                     tool_result = f.read()
 
-            message.append({
+            messages.append({
                 "role": "tool",
                 "tool_call_id": tc.id,
                 "content": tool_result,
