@@ -64,7 +64,7 @@ def main():
             break
 
         for tc in message.tool_calls:
-            funtion_name = tc.function.name.lower()
+            function_name = tc.function.name.lower()
             arguments = json.loads(tc.function.arguments)
 
             if function_name == "read":
