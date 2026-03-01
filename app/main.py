@@ -55,7 +55,7 @@ def main():
             args = json.loads(tc.function.arguments) # type: ignore
             if tc.function.name == "READ": # type: ignore
                 with open(args["file_path"]) as f:
-                    print(f.read)
+                    print(f.read())
     else:
         print(chat.choices[0].message.content)
 
