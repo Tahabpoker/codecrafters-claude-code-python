@@ -125,7 +125,7 @@ def main():
             arguments = json.loads(tc.function.arguments)
 
             if function_name == "read":
-                with open(arguments["file_path"]) as f:
+                with open(arguments["file_path"], "r") as f:
                     tool_result = f.read()
 
             elif function_name == "write":
