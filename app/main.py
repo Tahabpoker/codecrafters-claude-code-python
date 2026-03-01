@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -19,6 +20,7 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     messages=[{"role": "user", "content": args.p}]
     tools =[
+        # read
             {
                 "type": "function",
                 "function": {
@@ -36,6 +38,7 @@ def main():
                     }
                 }
             }, 
+            # write
             {
                 "type": "function",
                 "function": {
@@ -56,6 +59,23 @@ def main():
                         },
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "bash",
+                    "description": "execute a shell command",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "description": "command to execute",
+                            }
+                        },
+                    },
+                },
             },
         ]
 
@@ -111,7 +131,24 @@ def main():
                 with open(arguments["file_path"], "w") as f:
                     f.write(arguments["content"])
                 tool_result = "File written successfully" 
-                
+
+            elif function_name == "bash":
+                result = subprocess.run(
+                    arguments["command"],
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    cwd=os.getcwd(),
+                )
+            
+                stdout = result.stdout.strip()
+                stderr = result.stderr.strip()
+
+                if result.returncode == "0":
+                    tool_result = stdout if stdout else " "
+                else:
+                    tool_result = f"Error: \n{stderr}"
+            
             else:
                 raise ValueError(f"Unknown tool: {function_name}")
             
